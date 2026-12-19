@@ -1,7 +1,7 @@
 # FetchLayer Go SDK
 
 <p align="center">
-<a href="https://fetchlayer.dev/documentation/integrations/ai-agents#sdks">
+<a href="https://fetchlayer.dev/documentation/integrations/ai-agents#sdk-go">
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/fetchlayer-dev/fetchlayer-go/main/assets/banner-dark.svg">
   <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/fetchlayer-dev/fetchlayer-go/main/assets/banner-light.svg">
