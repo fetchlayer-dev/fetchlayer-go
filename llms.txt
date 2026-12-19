@@ -1,0 +1,458 @@
+# FetchLayer Go SDK
+
+> The official Go SDK for FetchLayer (https://fetchlayer.dev/), the public-data API for 41 platforms: Reddit, X/Twitter, TikTok, Instagram, YouTube, Threads, Bluesky, app stores, Google Maps and other review sites, ad libraries, Amazon, eBay and other marketplaces, Shopify and WooCommerce stores, and search engines. One client covers every endpoint, with typed requests and responses, typed errors, automatic retries on 429/503, cursor-pagination iterators and context deadlines forwarded as timeoutMs. Standard library only, Go 1.23+.
+
+## Install and auth
+
+- Install: `go get github.com/fetchlayer-dev/fetchlayer-go`
+- Key: free at https://fetchlayer.dev/signin (30 requests, no card). Set `FETCHLAYER_API_KEY`; `fetchlayer.NewClient()` reads it and sends `Authorization: Bearer <key>` to https://api.fetchlayer.dev.
+- No code: `npx fetchlayer` adds the FetchLayer MCP server (https://mcp.fetchlayer.dev) to Claude Code, Codex, Cursor, VS Code, Antigravity, OpenCode and Hermes.
+
+## Usage
+
+```go
+client := fetchlayer.NewClient()
+res, err := client.Reddit.Search(ctx, &reddit.SearchParams{Query: "golang"})
+for _, post := range res.Items { fmt.Println(post.GetTitle()) }
+```
+
+- Platform packages: github.com/fetchlayer-dev/fetchlayer-go/<package> (listed below). Request type `<Method>Params`, response type `<Method>Response`.
+- Optional request fields are pointers (`fetchlayer.Ptr(v)`). Response fields are pointers with nil-safe `GetX()` getters. `res.RawJSON` holds the raw body.
+- Pagination: `client.<Platform>.<Method>Pages(ctx, params)` is an `iter.Seq2` that follows `nextCursor`. Each page is one billed request, so cap it.
+- Errors: `*fetchlayer.Error` {StatusCode, Code, Message, Retryable, RetryAfter, RequestID, Missing}. 429/503 are retried automatically.
+- Any endpoint: `client.Call(ctx, platform, "POST", "/endpoint", body, &out)`.
+- Guide for coding agents: https://github.com/fetchlayer-dev/fetchlayer-go/blob/main/AGENTS.md
+- Go reference: https://pkg.go.dev/github.com/fetchlayer-dev/fetchlayer-go
+- API docs: https://fetchlayer.dev/documentation · MCP: https://fetchlayer.dev/mcp · Pricing: https://fetchlayer.dev/pricing
+
+## Endpoints (41 platforms, 305 endpoints)
+
+Each line: Go call — what it does — HTTP route — docs. Request type is <Method>Params, response type <Method>Response, in the platform package.
+
+### Reddit (package reddit, client.Reddit)
+
+- client.Reddit.Search — Posts matching a keyword — globally or within a subreddit — POST /reddit/search (paginated: client.Reddit.SearchPages) — https://fetchlayer.dev/documentation/reddit/endpoints/search
+- client.Reddit.SearchComments — Comments matching a keyword — globally or within a subreddit — POST /reddit/search-comments (paginated: client.Reddit.SearchCommentsPages) — https://fetchlayer.dev/documentation/reddit/endpoints/search-comments
+- client.Reddit.Post — Full post body + depth-limited comment tree — POST /reddit/post — https://fetchlayer.dev/documentation/reddit/endpoints/post
+- client.Reddit.MoreComments — Load the replies a post response left out — POST /reddit/more-comments — https://fetchlayer.dev/documentation/reddit/endpoints/more-comments
+- client.Reddit.CommunityPosts — Posts from any subreddit — hot, new, top, rising — POST /reddit/community-posts (paginated: client.Reddit.CommunityPostsPages) — https://fetchlayer.dev/documentation/reddit/endpoints/community-posts
+- client.Reddit.DomainPosts — Posts that link to a site — hot, new, top, rising — POST /reddit/domain-posts (paginated: client.Reddit.DomainPostsPages) — https://fetchlayer.dev/documentation/reddit/endpoints/domain-posts
+- client.Reddit.CommunityDetails — Subreddit metadata and rules — activity, description, rules, and branding — POST /reddit/community-details — https://fetchlayer.dev/documentation/reddit/endpoints/community-details
+- client.Reddit.UserProfile — Karma, bio, account age, and public profile info — POST /reddit/user-profile — https://fetchlayer.dev/documentation/reddit/endpoints/user-profile
+- client.Reddit.UserPosts — All public posts submitted by a user — POST /reddit/user-posts (paginated: client.Reddit.UserPostsPages) — https://fetchlayer.dev/documentation/reddit/endpoints/user-posts
+- client.Reddit.UserComments — Comment history for any public user — POST /reddit/user-comments (paginated: client.Reddit.UserCommentsPages) — https://fetchlayer.dev/documentation/reddit/endpoints/user-comments
+- client.Reddit.CommunityComments — The latest comments in a subreddit — POST /reddit/community-comments (paginated: client.Reddit.CommunityCommentsPages) — https://fetchlayer.dev/documentation/reddit/endpoints/community-comments
+- client.Reddit.SearchCommunities — Find subreddits by keyword — POST /reddit/search-communities (paginated: client.Reddit.SearchCommunitiesPages) — https://fetchlayer.dev/documentation/reddit/endpoints/search-communities
+- client.Reddit.SearchUsers — Find Reddit users by name — POST /reddit/search-users (paginated: client.Reddit.SearchUsersPages) — https://fetchlayer.dev/documentation/reddit/endpoints/search-users
+- client.Reddit.CommentPermalink — Single comment with parent context and replies — POST /reddit/comment-permalink — https://fetchlayer.dev/documentation/reddit/endpoints/comment-permalink
+- client.Reddit.Popular — r/popular — trending posts across Reddit right now — POST /reddit/popular (paginated: client.Reddit.PopularPages) — https://fetchlayer.dev/documentation/reddit/endpoints/popular
+- client.Reddit.Leaderboard — Popular communities leaderboard — POST /reddit/leaderboard (paginated: client.Reddit.LeaderboardPages) — https://fetchlayer.dev/documentation/reddit/endpoints/leaderboard
+- client.Reddit.ResolveURLType — Identify what a Reddit URL points to — POST /reddit/resolve-url-type — https://fetchlayer.dev/documentation/reddit/endpoints/resolve-url-type
+- client.Reddit.Explore — Browse communities grouped by topic — POST /reddit/explore — https://fetchlayer.dev/documentation/reddit/endpoints/explore
+
+### X (Twitter) (package twitter, client.Twitter)
+
+- client.Twitter.Search — Search X/Twitter by keyword — POST /twitter/search (paginated: client.Twitter.SearchPages) — https://fetchlayer.dev/documentation/twitter/endpoints/search
+- client.Twitter.TweetDetail — Fetch a tweet by ID — POST /twitter/tweet-detail — https://fetchlayer.dev/documentation/twitter/endpoints/tweet-detail
+- client.Twitter.TweetReplies — Fetch replies for a tweet — POST /twitter/tweet-replies (paginated: client.Twitter.TweetRepliesPages) — https://fetchlayer.dev/documentation/twitter/endpoints/tweet-replies
+- client.Twitter.TweetQuotes — Get the posts that quote a post — POST /twitter/tweet-quotes (paginated: client.Twitter.TweetQuotesPages) — https://fetchlayer.dev/documentation/twitter/endpoints/tweet-quotes
+- client.Twitter.TweetThread — Get a whole thread from any post in it — POST /twitter/tweet-thread (paginated: client.Twitter.TweetThreadPages) — https://fetchlayer.dev/documentation/twitter/endpoints/tweet-thread
+- client.Twitter.VideoTranscript — Get a post’s video transcript — POST /twitter/video-transcript — https://fetchlayer.dev/documentation/twitter/endpoints/video-transcript
+- client.Twitter.UserProfileDetails — Fetch a user profile by handle — POST /twitter/user-profile-details — https://fetchlayer.dev/documentation/twitter/endpoints/user-profile-details
+- client.Twitter.AboutProfile — Fetch “about this profile” metadata — POST /twitter/about-profile — https://fetchlayer.dev/documentation/twitter/endpoints/about-profile
+- client.Twitter.UserTweets — Fetch tweets for a user — POST /twitter/user-tweets (paginated: client.Twitter.UserTweetsPages) — https://fetchlayer.dev/documentation/twitter/endpoints/user-tweets
+- client.Twitter.UserReplies — Fetch replies by a user — POST /twitter/user-replies (paginated: client.Twitter.UserRepliesPages) — https://fetchlayer.dev/documentation/twitter/endpoints/user-replies
+- client.Twitter.Following — Fetch following list — POST /twitter/following (paginated: client.Twitter.FollowingPages) — https://fetchlayer.dev/documentation/twitter/endpoints/following
+- client.Twitter.Followers — Fetch followers list — POST /twitter/followers (paginated: client.Twitter.FollowersPages) — https://fetchlayer.dev/documentation/twitter/endpoints/followers
+- client.Twitter.VerifiedFollowers — Fetch blue-verified followers — POST /twitter/verified-followers (paginated: client.Twitter.VerifiedFollowersPages) — https://fetchlayer.dev/documentation/twitter/endpoints/verified-followers
+
+### YouTube (package youtube, client.YouTube)
+
+- client.YouTube.Comments — Extract YouTube comments — POST /youtube/comments (paginated: client.YouTube.CommentsPages) — https://fetchlayer.dev/documentation/youtube/endpoints/comments
+- client.YouTube.Transcript — Extract YouTube transcript — POST /youtube/transcript — https://fetchlayer.dev/documentation/youtube/endpoints/transcript
+- client.YouTube.Replies — Extract comment replies — POST /youtube/replies — https://fetchlayer.dev/documentation/youtube/endpoints/replies
+- client.YouTube.Search — Search YouTube — POST /youtube/search (paginated: client.YouTube.SearchPages) — https://fetchlayer.dev/documentation/youtube/endpoints/search
+- client.YouTube.Video — Get YouTube video details — POST /youtube/video — https://fetchlayer.dev/documentation/youtube/endpoints/video
+- client.YouTube.Channel — Get YouTube channel details — POST /youtube/channel — https://fetchlayer.dev/documentation/youtube/endpoints/channel
+
+### TikTok (package tiktok, client.TikTok)
+
+- client.TikTok.UserProfile — Get a TikTok account profile — POST /tiktok/user-profile — https://fetchlayer.dev/documentation/tiktok/endpoints/user-profile
+- client.TikTok.UserVideos — List an account’s videos — POST /tiktok/user-videos (paginated: client.TikTok.UserVideosPages) — https://fetchlayer.dev/documentation/tiktok/endpoints/user-videos
+- client.TikTok.VideoDetail — Get one video in full — POST /tiktok/video-detail — https://fetchlayer.dev/documentation/tiktok/endpoints/video-detail
+- client.TikTok.Comments — Read a video’s comments — POST /tiktok/comments (paginated: client.TikTok.CommentsPages) — https://fetchlayer.dev/documentation/tiktok/endpoints/comments
+- client.TikTok.VideoTranscript — Get a video’s transcript — POST /tiktok/video-transcript — https://fetchlayer.dev/documentation/tiktok/endpoints/video-transcript
+- client.TikTok.SearchVideos — Search TikTok videos — POST /tiktok/search-videos (paginated: client.TikTok.SearchVideosPages) — https://fetchlayer.dev/documentation/tiktok/endpoints/search-videos
+- client.TikTok.HashtagVideos — List videos under a hashtag — POST /tiktok/hashtag-videos (paginated: client.TikTok.HashtagVideosPages) — https://fetchlayer.dev/documentation/tiktok/endpoints/hashtag-videos
+- client.TikTok.ResolveURL — Parse a TikTok URL (free) — POST /tiktok/resolve-url — https://fetchlayer.dev/documentation/tiktok/endpoints/resolve-url
+- client.TikTok.Media — Download a video, image or cover — GET /tiktok/media — https://fetchlayer.dev/documentation/tiktok/endpoints/media
+
+### Instagram (package instagram, client.Instagram)
+
+- client.Instagram.UserProfile — Get an Instagram account profile — POST /instagram/user-profile — https://fetchlayer.dev/documentation/instagram/endpoints/user-profile
+- client.Instagram.UserPosts — List an account’s posts — POST /instagram/user-posts (paginated: client.Instagram.UserPostsPages) — https://fetchlayer.dev/documentation/instagram/endpoints/user-posts
+- client.Instagram.HashtagPosts — List the posts for a hashtag — POST /instagram/hashtag-posts (paginated: client.Instagram.HashtagPostsPages) — https://fetchlayer.dev/documentation/instagram/endpoints/hashtag-posts
+- client.Instagram.TaggedPosts — List the posts an account is tagged in — POST /instagram/tagged-posts (paginated: client.Instagram.TaggedPostsPages) — https://fetchlayer.dev/documentation/instagram/endpoints/tagged-posts
+- client.Instagram.UserReels — List an account’s reels — POST /instagram/user-reels (paginated: client.Instagram.UserReelsPages) — https://fetchlayer.dev/documentation/instagram/endpoints/user-reels
+- client.Instagram.TrialReels — List an account’s trial reels — POST /instagram/trial-reels — https://fetchlayer.dev/documentation/instagram/endpoints/trial-reels
+- client.Instagram.UserStories — Read an account’s active stories — POST /instagram/user-stories — https://fetchlayer.dev/documentation/instagram/endpoints/user-stories
+- client.Instagram.PostDetail — Get one post or reel in full — POST /instagram/post-detail — https://fetchlayer.dev/documentation/instagram/endpoints/post-detail
+- client.Instagram.PostComments — Read a post’s comments — POST /instagram/post-comments (paginated: client.Instagram.PostCommentsPages) — https://fetchlayer.dev/documentation/instagram/endpoints/post-comments
+- client.Instagram.CommentReplies — Read the replies to a comment — POST /instagram/comment-replies (paginated: client.Instagram.CommentRepliesPages) — https://fetchlayer.dev/documentation/instagram/endpoints/comment-replies
+- client.Instagram.ReelsFeed — Browse popular reels — POST /instagram/reels-feed (paginated: client.Instagram.ReelsFeedPages) — https://fetchlayer.dev/documentation/instagram/endpoints/reels-feed
+- client.Instagram.ReelsSearch — Search reels by keyword — POST /instagram/reels-search (paginated: client.Instagram.ReelsSearchPages) — https://fetchlayer.dev/documentation/instagram/endpoints/reels-search
+- client.Instagram.TrendingSearches — List what Instagram is trending — POST /instagram/trending-searches — https://fetchlayer.dev/documentation/instagram/endpoints/trending-searches
+- client.Instagram.ResolveURL — Parse an Instagram URL (free) — POST /instagram/resolve-url — https://fetchlayer.dev/documentation/instagram/endpoints/resolve-url
+- client.Instagram.Media — Stream an image or video asset — GET /instagram/media — https://fetchlayer.dev/documentation/instagram/endpoints/media
+
+### Threads (package threads, client.Threads)
+
+- client.Threads.PostDetail — Get one post in full — POST /threads/post-detail — https://fetchlayer.dev/documentation/threads/endpoints/post-detail
+- client.Threads.PostReplies — Read the replies to a post — POST /threads/post-replies (paginated: client.Threads.PostRepliesPages) — https://fetchlayer.dev/documentation/threads/endpoints/post-replies
+- client.Threads.UserProfile — Get an account’s profile — POST /threads/user-profile — https://fetchlayer.dev/documentation/threads/endpoints/user-profile
+- client.Threads.UserThreads — List an account’s posts — POST /threads/user-threads (paginated: client.Threads.UserThreadsPages) — https://fetchlayer.dev/documentation/threads/endpoints/user-threads
+- client.Threads.SearchPosts — Search posts — POST /threads/search-posts — https://fetchlayer.dev/documentation/threads/endpoints/search-posts
+- client.Threads.SearchUsers — Search accounts — POST /threads/search-users — https://fetchlayer.dev/documentation/threads/endpoints/search-users
+- client.Threads.TopicPosts — Read the posts under a topic — POST /threads/topic-posts — https://fetchlayer.dev/documentation/threads/endpoints/topic-posts
+- client.Threads.TrendingTopics — See what is trending — POST /threads/trending-topics — https://fetchlayer.dev/documentation/threads/endpoints/trending-topics
+- client.Threads.ResolveURL — Parse a Threads link — POST /threads/resolve-url — https://fetchlayer.dev/documentation/threads/endpoints/resolve-url
+- client.Threads.Media — Download an image or video — GET /threads/media — https://fetchlayer.dev/documentation/threads/endpoints/media
+
+### Bluesky (package bluesky, client.Bluesky)
+
+- client.Bluesky.PostDetail — Get one post in full — POST /bluesky/post-detail — https://fetchlayer.dev/documentation/bluesky/endpoints/post-detail
+- client.Bluesky.PostReplies — Read the replies to a post — POST /bluesky/post-replies — https://fetchlayer.dev/documentation/bluesky/endpoints/post-replies
+- client.Bluesky.PostQuotes — List the posts that quote a post — POST /bluesky/post-quotes (paginated: client.Bluesky.PostQuotesPages) — https://fetchlayer.dev/documentation/bluesky/endpoints/post-quotes
+- client.Bluesky.PostLikes — List the accounts that liked a post — POST /bluesky/post-likes (paginated: client.Bluesky.PostLikesPages) — https://fetchlayer.dev/documentation/bluesky/endpoints/post-likes
+- client.Bluesky.PostReposts — List the accounts that reposted a post — POST /bluesky/post-reposts (paginated: client.Bluesky.PostRepostsPages) — https://fetchlayer.dev/documentation/bluesky/endpoints/post-reposts
+- client.Bluesky.UserProfile — Get an account’s profile — POST /bluesky/user-profile — https://fetchlayer.dev/documentation/bluesky/endpoints/user-profile
+- client.Bluesky.UserPosts — List an account’s posts — POST /bluesky/user-posts (paginated: client.Bluesky.UserPostsPages) — https://fetchlayer.dev/documentation/bluesky/endpoints/user-posts
+- client.Bluesky.UserLikes — List the posts an account liked — POST /bluesky/user-likes (paginated: client.Bluesky.UserLikesPages) — https://fetchlayer.dev/documentation/bluesky/endpoints/user-likes
+- client.Bluesky.UserFollowers — List an account’s followers — POST /bluesky/user-followers (paginated: client.Bluesky.UserFollowersPages) — https://fetchlayer.dev/documentation/bluesky/endpoints/user-followers
+- client.Bluesky.UserFollowing — List the accounts an account follows — POST /bluesky/user-following (paginated: client.Bluesky.UserFollowingPages) — https://fetchlayer.dev/documentation/bluesky/endpoints/user-following
+- client.Bluesky.SearchPosts — Search posts — POST /bluesky/search-posts (paginated: client.Bluesky.SearchPostsPages) — https://fetchlayer.dev/documentation/bluesky/endpoints/search-posts
+- client.Bluesky.HashtagPosts — Posts carrying a hashtag — POST /bluesky/hashtag-posts (paginated: client.Bluesky.HashtagPostsPages) — https://fetchlayer.dev/documentation/bluesky/endpoints/hashtag-posts
+- client.Bluesky.SearchUsers — Search accounts — POST /bluesky/search-users (paginated: client.Bluesky.SearchUsersPages) — https://fetchlayer.dev/documentation/bluesky/endpoints/search-users
+- client.Bluesky.TrendingTopics — What is trending now — POST /bluesky/trending-topics — https://fetchlayer.dev/documentation/bluesky/endpoints/trending-topics
+- client.Bluesky.TopicPosts — The posts behind a trending topic — POST /bluesky/topic-posts (paginated: client.Bluesky.TopicPostsPages) — https://fetchlayer.dev/documentation/bluesky/endpoints/topic-posts
+- client.Bluesky.FeedPosts — Read a custom feed — POST /bluesky/feed-posts (paginated: client.Bluesky.FeedPostsPages) — https://fetchlayer.dev/documentation/bluesky/endpoints/feed-posts
+- client.Bluesky.FeedDetail — Describe a custom feed — POST /bluesky/feed-detail (paginated: client.Bluesky.FeedDetailPages) — https://fetchlayer.dev/documentation/bluesky/endpoints/feed-detail
+- client.Bluesky.ListDetail — Read a list and its members — POST /bluesky/list-detail (paginated: client.Bluesky.ListDetailPages) — https://fetchlayer.dev/documentation/bluesky/endpoints/list-detail
+- client.Bluesky.ListPosts — Recent posts by a list’s members — POST /bluesky/list-posts (paginated: client.Bluesky.ListPostsPages) — https://fetchlayer.dev/documentation/bluesky/endpoints/list-posts
+- client.Bluesky.StarterPack — Read a starter pack — POST /bluesky/starter-pack (paginated: client.Bluesky.StarterPackPages) — https://fetchlayer.dev/documentation/bluesky/endpoints/starter-pack
+- client.Bluesky.ResolveURL — Parse a Bluesky link — POST /bluesky/resolve-url — https://fetchlayer.dev/documentation/bluesky/endpoints/resolve-url
+- client.Bluesky.Media — Download an image or video — GET /bluesky/media — https://fetchlayer.dev/documentation/bluesky/endpoints/media
+
+### Weibo (package weibo, client.Weibo)
+
+- client.Weibo.PostDetail — Get one post in full — POST /weibo/post-detail — https://fetchlayer.dev/documentation/weibo/endpoints/post-detail
+- client.Weibo.PostComments — Read the comments on a post — POST /weibo/post-comments (paginated: client.Weibo.PostCommentsPages) — https://fetchlayer.dev/documentation/weibo/endpoints/post-comments
+- client.Weibo.CommentReplies — Read the replies to a comment — POST /weibo/comment-replies (paginated: client.Weibo.CommentRepliesPages) — https://fetchlayer.dev/documentation/weibo/endpoints/comment-replies
+- client.Weibo.UserProfile — Get an account’s profile — POST /weibo/user-profile — https://fetchlayer.dev/documentation/weibo/endpoints/user-profile
+- client.Weibo.UserPosts — List an account’s posts — POST /weibo/user-posts (paginated: client.Weibo.UserPostsPages) — https://fetchlayer.dev/documentation/weibo/endpoints/user-posts
+- client.Weibo.SearchPosts — Search posts — POST /weibo/search-posts (paginated: client.Weibo.SearchPostsPages) — https://fetchlayer.dev/documentation/weibo/endpoints/search-posts
+- client.Weibo.SearchUsers — Search accounts — POST /weibo/search-users — https://fetchlayer.dev/documentation/weibo/endpoints/search-users
+- client.Weibo.Trending — Get the hot-search list — POST /weibo/trending — https://fetchlayer.dev/documentation/weibo/endpoints/trending
+- client.Weibo.ResolveURL — Parse a Weibo link — POST /weibo/resolve-url — https://fetchlayer.dev/documentation/weibo/endpoints/resolve-url
+- client.Weibo.Media — Download a photo or video — GET /weibo/media — https://fetchlayer.dev/documentation/weibo/endpoints/media
+
+### Douyin (package douyin, client.Douyin)
+
+- client.Douyin.VideoDetail — Get one video in full — POST /douyin/video-detail — https://fetchlayer.dev/documentation/douyin/endpoints/video-detail
+- client.Douyin.VideoComments — Read the comments on a video — POST /douyin/video-comments (paginated: client.Douyin.VideoCommentsPages) — https://fetchlayer.dev/documentation/douyin/endpoints/video-comments
+- client.Douyin.CommentReplies — Read the replies to a comment — POST /douyin/comment-replies (paginated: client.Douyin.CommentRepliesPages) — https://fetchlayer.dev/documentation/douyin/endpoints/comment-replies
+- client.Douyin.RelatedVideos — Videos recommended alongside a video — POST /douyin/related-videos — https://fetchlayer.dev/documentation/douyin/endpoints/related-videos
+- client.Douyin.CollectionVideos — Every video in a collection — POST /douyin/collection-videos (paginated: client.Douyin.CollectionVideosPages) — https://fetchlayer.dev/documentation/douyin/endpoints/collection-videos
+- client.Douyin.UserProfile — Get an account’s profile — POST /douyin/user-profile — https://fetchlayer.dev/documentation/douyin/endpoints/user-profile
+- client.Douyin.UserVideos — List an account’s recent videos — POST /douyin/user-videos — https://fetchlayer.dev/documentation/douyin/endpoints/user-videos
+- client.Douyin.Trending — Get the hot-search board — POST /douyin/trending — https://fetchlayer.dev/documentation/douyin/endpoints/trending
+- client.Douyin.HashtagDetail — Get a hashtag’s summary — POST /douyin/hashtag-detail — https://fetchlayer.dev/documentation/douyin/endpoints/hashtag-detail
+- client.Douyin.ResolveURL — Parse a Douyin link — POST /douyin/resolve-url — https://fetchlayer.dev/documentation/douyin/endpoints/resolve-url
+
+### Link in Bio (package linkinbio, client.LinkInBio)
+
+- client.LinkInBio.Profile — Get a link-in-bio page in full — POST /link-in-bio/profile — https://fetchlayer.dev/documentation/link-in-bio/endpoints/profile
+- client.LinkInBio.Links — List the links on a page — POST /link-in-bio/links — https://fetchlayer.dev/documentation/link-in-bio/endpoints/links
+- client.LinkInBio.UnwrapLink — Follow one link to where it really goes — POST /link-in-bio/unwrap-link — https://fetchlayer.dev/documentation/link-in-bio/endpoints/unwrap-link
+- client.LinkInBio.DetectProvider — Identify which service an address belongs to — POST /link-in-bio/detect-provider — https://fetchlayer.dev/documentation/link-in-bio/endpoints/detect-provider
+- client.LinkInBio.ResolveURL — Parse a link-page address (free) — POST /link-in-bio/resolve-url — https://fetchlayer.dev/documentation/link-in-bio/endpoints/resolve-url
+
+### App Store (package appstore, client.AppStore)
+
+- client.AppStore.Search — Search the App Store — POST /appstore/search — https://fetchlayer.dev/documentation/appstore/endpoints/search
+- client.AppStore.Reviews — Fetch app reviews — POST /appstore/reviews — https://fetchlayer.dev/documentation/appstore/endpoints/reviews
+
+### Google Play Store (package playstore, client.PlayStore)
+
+- client.PlayStore.Search — Search Google Play apps — POST /playstore/search — https://fetchlayer.dev/documentation/playstore/endpoints/search
+- client.PlayStore.Reviews — Fetch app reviews — POST /playstore/reviews — https://fetchlayer.dev/documentation/playstore/endpoints/reviews
+
+### Facebook Ad Library (package facebookadlibrary, client.FacebookAdLibrary)
+
+- client.FacebookAdLibrary.SearchAds — Search ads by keyword — POST /facebook-ad-library/search-ads (paginated: client.FacebookAdLibrary.SearchAdsPages) — https://fetchlayer.dev/documentation/facebook-ad-library/endpoints/search-ads
+- client.FacebookAdLibrary.AdvertiserAds — Get every ad one advertiser runs — POST /facebook-ad-library/advertiser-ads (paginated: client.FacebookAdLibrary.AdvertiserAdsPages) — https://fetchlayer.dev/documentation/facebook-ad-library/endpoints/advertiser-ads
+- client.FacebookAdLibrary.SearchAdvertisers — Find advertisers by name — POST /facebook-ad-library/search-advertisers — https://fetchlayer.dev/documentation/facebook-ad-library/endpoints/search-advertisers
+- client.FacebookAdLibrary.AdvertiserProfile — Get an advertiser's profile — POST /facebook-ad-library/advertiser-profile — https://fetchlayer.dev/documentation/facebook-ad-library/endpoints/advertiser-profile
+- client.FacebookAdLibrary.AdDetail — Get one ad in full — POST /facebook-ad-library/ad-detail — https://fetchlayer.dev/documentation/facebook-ad-library/endpoints/ad-detail
+- client.FacebookAdLibrary.AdMedia — Get an ad's videos and images — POST /facebook-ad-library/ad-media — https://fetchlayer.dev/documentation/facebook-ad-library/endpoints/ad-media
+- client.FacebookAdLibrary.Media — Download an ad media file — GET /facebook-ad-library/media — https://fetchlayer.dev/documentation/facebook-ad-library/endpoints/media
+- client.FacebookAdLibrary.ResolveURL — Parse an Ad Library URL — POST /facebook-ad-library/resolve-url — https://fetchlayer.dev/documentation/facebook-ad-library/endpoints/resolve-url
+
+### Google Ad Library (package googleadlibrary, client.GoogleAdLibrary)
+
+- client.GoogleAdLibrary.SearchAds — Find the ads a brand is running — POST /google-ad-library/search-ads (paginated: client.GoogleAdLibrary.SearchAdsPages) — https://fetchlayer.dev/documentation/google-ad-library/endpoints/search-ads
+- client.GoogleAdLibrary.AdvertiserAds — Get every ad one advertiser runs — POST /google-ad-library/advertiser-ads (paginated: client.GoogleAdLibrary.AdvertiserAdsPages) — https://fetchlayer.dev/documentation/google-ad-library/endpoints/advertiser-ads
+- client.GoogleAdLibrary.SearchAdvertisers — Find advertisers by name — POST /google-ad-library/search-advertisers — https://fetchlayer.dev/documentation/google-ad-library/endpoints/search-advertisers
+- client.GoogleAdLibrary.AdvertiserProfile — Get an advertiser's verified identity — POST /google-ad-library/advertiser-profile — https://fetchlayer.dev/documentation/google-ad-library/endpoints/advertiser-profile
+- client.GoogleAdLibrary.AdDetail — Get one ad in full — POST /google-ad-library/ad-detail — https://fetchlayer.dev/documentation/google-ad-library/endpoints/ad-detail
+- client.GoogleAdLibrary.AdMedia — Get an ad's videos and images — POST /google-ad-library/ad-media — https://fetchlayer.dev/documentation/google-ad-library/endpoints/ad-media
+- client.GoogleAdLibrary.Media — Download an ad media file — GET /google-ad-library/media — https://fetchlayer.dev/documentation/google-ad-library/endpoints/media
+- client.GoogleAdLibrary.ResolveURL — Parse an Ad Library URL — POST /google-ad-library/resolve-url — https://fetchlayer.dev/documentation/google-ad-library/endpoints/resolve-url
+
+### TikTok Ad Library (package tiktokadlibrary, client.TikTokAdLibrary)
+
+- client.TikTokAdLibrary.SearchAds — Search ads by keyword — POST /tiktok-ad-library/search-ads (paginated: client.TikTokAdLibrary.SearchAdsPages) — https://fetchlayer.dev/documentation/tiktok-ad-library/endpoints/search-ads
+- client.TikTokAdLibrary.AdvertiserAds — Get every ad one advertiser has run — POST /tiktok-ad-library/advertiser-ads (paginated: client.TikTokAdLibrary.AdvertiserAdsPages) — https://fetchlayer.dev/documentation/tiktok-ad-library/endpoints/advertiser-ads
+- client.TikTokAdLibrary.SearchAdvertisers — Find advertisers by name — POST /tiktok-ad-library/search-advertisers — https://fetchlayer.dev/documentation/tiktok-ad-library/endpoints/search-advertisers
+- client.TikTokAdLibrary.AdvertiserProfile — Get an advertiser's profile — POST /tiktok-ad-library/advertiser-profile — https://fetchlayer.dev/documentation/tiktok-ad-library/endpoints/advertiser-profile
+- client.TikTokAdLibrary.AdDetail — Get one ad in full — POST /tiktok-ad-library/ad-detail — https://fetchlayer.dev/documentation/tiktok-ad-library/endpoints/ad-detail
+- client.TikTokAdLibrary.AdMedia — Get an ad's videos and images — POST /tiktok-ad-library/ad-media — https://fetchlayer.dev/documentation/tiktok-ad-library/endpoints/ad-media
+- client.TikTokAdLibrary.Media — Download an ad media file — GET /tiktok-ad-library/media — https://fetchlayer.dev/documentation/tiktok-ad-library/endpoints/media
+- client.TikTokAdLibrary.ResolveURL — Parse a TikTok Ad Library URL — POST /tiktok-ad-library/resolve-url — https://fetchlayer.dev/documentation/tiktok-ad-library/endpoints/resolve-url
+
+### LinkedIn Ad Library (package linkedinadlibrary, client.LinkedInAdLibrary)
+
+- client.LinkedInAdLibrary.SearchAds — Search ads by keyword — POST /linkedin-ad-library/search-ads (paginated: client.LinkedInAdLibrary.SearchAdsPages) — https://fetchlayer.dev/documentation/linkedin-ad-library/endpoints/search-ads
+- client.LinkedInAdLibrary.AdvertiserAds — Get every ad one advertiser runs — POST /linkedin-ad-library/advertiser-ads (paginated: client.LinkedInAdLibrary.AdvertiserAdsPages) — https://fetchlayer.dev/documentation/linkedin-ad-library/endpoints/advertiser-ads
+- client.LinkedInAdLibrary.SearchAdvertisers — Find advertisers by name — POST /linkedin-ad-library/search-advertisers — https://fetchlayer.dev/documentation/linkedin-ad-library/endpoints/search-advertisers
+- client.LinkedInAdLibrary.AdDetail — Get one ad in full — POST /linkedin-ad-library/ad-detail — https://fetchlayer.dev/documentation/linkedin-ad-library/endpoints/ad-detail
+- client.LinkedInAdLibrary.AdMedia — Get an ad's videos and images — POST /linkedin-ad-library/ad-media — https://fetchlayer.dev/documentation/linkedin-ad-library/endpoints/ad-media
+- client.LinkedInAdLibrary.Media — Download an ad media file — GET /linkedin-ad-library/media — https://fetchlayer.dev/documentation/linkedin-ad-library/endpoints/media
+- client.LinkedInAdLibrary.ResolveURL — Parse an Ad Library URL — POST /linkedin-ad-library/resolve-url — https://fetchlayer.dev/documentation/linkedin-ad-library/endpoints/resolve-url
+
+### Trustpilot (package trustpilot, client.Trustpilot)
+
+- client.Trustpilot.SearchCompanies — Find companies by name — POST /trustpilot/search-companies (paginated: client.Trustpilot.SearchCompaniesPages) — https://fetchlayer.dev/documentation/trustpilot/endpoints/search-companies
+- client.Trustpilot.CompanyProfile — Get a company’s rating summary — POST /trustpilot/company-profile — https://fetchlayer.dev/documentation/trustpilot/endpoints/company-profile
+- client.Trustpilot.CompanyReviews — Get a company’s reviews — POST /trustpilot/company-reviews (paginated: client.Trustpilot.CompanyReviewsPages) — https://fetchlayer.dev/documentation/trustpilot/endpoints/company-reviews
+- client.Trustpilot.Review — Get one review by id — POST /trustpilot/review — https://fetchlayer.dev/documentation/trustpilot/endpoints/review
+- client.Trustpilot.ResolveURL — Parse a Trustpilot URL — POST /trustpilot/resolve-url — https://fetchlayer.dev/documentation/trustpilot/endpoints/resolve-url
+
+### Google Maps (package googlemaps, client.GoogleMaps)
+
+- client.GoogleMaps.PlaceSearch — Search Google Maps for places — POST /google-maps/place-search (paginated: client.GoogleMaps.PlaceSearchPages) — https://fetchlayer.dev/documentation/google-maps/endpoints/place-search
+- client.GoogleMaps.PlaceDetails — Get one Google Maps place in full — POST /google-maps/place-details — https://fetchlayer.dev/documentation/google-maps/endpoints/place-details
+- client.GoogleMaps.PlaceContacts — Collect contact details from place websites — POST /google-maps/place-contacts — https://fetchlayer.dev/documentation/google-maps/endpoints/place-contacts
+- client.GoogleMaps.Reviews — Fetch place reviews — POST /google-maps/reviews — https://fetchlayer.dev/documentation/google-maps/endpoints/reviews
+
+### Tripadvisor (package tripadvisor, client.Tripadvisor)
+
+- client.Tripadvisor.SearchLocations — Find places by name — POST /tripadvisor/search-locations — https://fetchlayer.dev/documentation/tripadvisor/endpoints/search-locations
+- client.Tripadvisor.LocationProfile — Get a place's profile — POST /tripadvisor/location-profile — https://fetchlayer.dev/documentation/tripadvisor/endpoints/location-profile
+- client.Tripadvisor.LocationReviews — Get a place's reviews — POST /tripadvisor/location-reviews (paginated: client.Tripadvisor.LocationReviewsPages) — https://fetchlayer.dev/documentation/tripadvisor/endpoints/location-reviews
+- client.Tripadvisor.LocationPhotos — Get a place's photos — POST /tripadvisor/location-photos (paginated: client.Tripadvisor.LocationPhotosPages) — https://fetchlayer.dev/documentation/tripadvisor/endpoints/location-photos
+- client.Tripadvisor.Media — Download a place photo — GET /tripadvisor/media — https://fetchlayer.dev/documentation/tripadvisor/endpoints/media
+- client.Tripadvisor.ResolveURL — Parse a Tripadvisor URL — POST /tripadvisor/resolve-url — https://fetchlayer.dev/documentation/tripadvisor/endpoints/resolve-url
+
+### Glassdoor (package glassdoor, client.Glassdoor)
+
+- client.Glassdoor.SearchCompanies — Find companies by name — POST /glassdoor/search-companies — https://fetchlayer.dev/documentation/glassdoor/endpoints/search-companies
+- client.Glassdoor.CompanyProfile — Get a company's ratings profile — POST /glassdoor/company-profile — https://fetchlayer.dev/documentation/glassdoor/endpoints/company-profile
+- client.Glassdoor.CompanyReviews — Get a company's employee reviews — POST /glassdoor/company-reviews (paginated: client.Glassdoor.CompanyReviewsPages) — https://fetchlayer.dev/documentation/glassdoor/endpoints/company-reviews
+- client.Glassdoor.CompanySalaries — Get reported pay by role — POST /glassdoor/company-salaries — https://fetchlayer.dev/documentation/glassdoor/endpoints/company-salaries
+- client.Glassdoor.InterviewReports — Get candidate interview reports — POST /glassdoor/interview-reports (paginated: client.Glassdoor.InterviewReportsPages) — https://fetchlayer.dev/documentation/glassdoor/endpoints/interview-reports
+- client.Glassdoor.ResolveURL — Parse a Glassdoor URL — POST /glassdoor/resolve-url — https://fetchlayer.dev/documentation/glassdoor/endpoints/resolve-url
+
+### Goodreads (package goodreads, client.Goodreads)
+
+- client.Goodreads.BookDetail — Get one book in full — POST /goodreads/book-detail — https://fetchlayer.dev/documentation/goodreads/endpoints/book-detail
+- client.Goodreads.BookReviews — Read a book’s reviews — POST /goodreads/book-reviews (paginated: client.Goodreads.BookReviewsPages) — https://fetchlayer.dev/documentation/goodreads/endpoints/book-reviews
+- client.Goodreads.ReviewComments — Read the comments under a review — POST /goodreads/review-comments (paginated: client.Goodreads.ReviewCommentsPages) — https://fetchlayer.dev/documentation/goodreads/endpoints/review-comments
+- client.Goodreads.BookEditions — List every edition of a book — POST /goodreads/book-editions (paginated: client.Goodreads.BookEditionsPages) — https://fetchlayer.dev/documentation/goodreads/endpoints/book-editions
+- client.Goodreads.SearchBooks — Search books — POST /goodreads/search-books (paginated: client.Goodreads.SearchBooksPages) — https://fetchlayer.dev/documentation/goodreads/endpoints/search-books
+- client.Goodreads.SearchAuthors — Search authors — POST /goodreads/search-authors (paginated: client.Goodreads.SearchAuthorsPages) — https://fetchlayer.dev/documentation/goodreads/endpoints/search-authors
+- client.Goodreads.AuthorProfile — Get an author’s profile — POST /goodreads/author-profile — https://fetchlayer.dev/documentation/goodreads/endpoints/author-profile
+- client.Goodreads.AuthorBooks — List every book by an author — POST /goodreads/author-books (paginated: client.Goodreads.AuthorBooksPages) — https://fetchlayer.dev/documentation/goodreads/endpoints/author-books
+- client.Goodreads.Quotes — Read quotes — POST /goodreads/quotes (paginated: client.Goodreads.QuotesPages) — https://fetchlayer.dev/documentation/goodreads/endpoints/quotes
+- client.Goodreads.Series — Get a series in reading order — POST /goodreads/series — https://fetchlayer.dev/documentation/goodreads/endpoints/series
+- client.Goodreads.List — Read a Listopia list — POST /goodreads/list (paginated: client.Goodreads.ListPages) — https://fetchlayer.dev/documentation/goodreads/endpoints/list
+- client.Goodreads.ResolveURL — Resolve a Goodreads link — POST /goodreads/resolve-url — https://fetchlayer.dev/documentation/goodreads/endpoints/resolve-url
+
+### Product Hunt (package producthunt, client.ProductHunt)
+
+- client.ProductHunt.SearchProducts — Search products by keyword — POST /producthunt/search-products (paginated: client.ProductHunt.SearchProductsPages) — https://fetchlayer.dev/documentation/producthunt/endpoints/search-products
+- client.ProductHunt.ProductDetail — Read a product and its launch — POST /producthunt/product-detail — https://fetchlayer.dev/documentation/producthunt/endpoints/product-detail
+- client.ProductHunt.ProductComments — Get a launch's comment threads — POST /producthunt/product-comments (paginated: client.ProductHunt.ProductCommentsPages) — https://fetchlayer.dev/documentation/producthunt/endpoints/product-comments
+- client.ProductHunt.Leaderboard — Ranked launches for a period — POST /producthunt/leaderboard (paginated: client.ProductHunt.LeaderboardPages) — https://fetchlayer.dev/documentation/producthunt/endpoints/leaderboard
+- client.ProductHunt.TopicProducts — Products in a topic — POST /producthunt/topic-products (paginated: client.ProductHunt.TopicProductsPages) — https://fetchlayer.dev/documentation/producthunt/endpoints/topic-products
+- client.ProductHunt.Collections — Search or browse collections — POST /producthunt/collections (paginated: client.ProductHunt.CollectionsPages) — https://fetchlayer.dev/documentation/producthunt/endpoints/collections
+- client.ProductHunt.UserProfile — Get a maker or hunter profile — POST /producthunt/user-profile — https://fetchlayer.dev/documentation/producthunt/endpoints/user-profile
+- client.ProductHunt.Media — Download a product or launch image — GET /producthunt/media — https://fetchlayer.dev/documentation/producthunt/endpoints/media
+- client.ProductHunt.ResolveURL — Parse a Product Hunt URL — POST /producthunt/resolve-url — https://fetchlayer.dev/documentation/producthunt/endpoints/resolve-url
+
+### Airbnb (package airbnb, client.Airbnb)
+
+- client.Airbnb.SearchListings — Search listings by location — POST /airbnb/search-listings (paginated: client.Airbnb.SearchListingsPages) — https://fetchlayer.dev/documentation/airbnb/endpoints/search-listings
+- client.Airbnb.ListingDetail — Read one listing in full — POST /airbnb/listing-detail — https://fetchlayer.dev/documentation/airbnb/endpoints/listing-detail
+- client.Airbnb.ListingReviews — Read a listing’s guest reviews — POST /airbnb/listing-reviews (paginated: client.Airbnb.ListingReviewsPages) — https://fetchlayer.dev/documentation/airbnb/endpoints/listing-reviews
+- client.Airbnb.ListingAvailability — Read a listing’s availability calendar — POST /airbnb/listing-availability — https://fetchlayer.dev/documentation/airbnb/endpoints/listing-availability
+- client.Airbnb.ResolveURL — Read an Airbnb link — POST /airbnb/resolve-url — https://fetchlayer.dev/documentation/airbnb/endpoints/resolve-url
+
+### Booking.com (package booking, client.Booking)
+
+- client.Booking.SearchHotels — Search properties by destination — POST /booking/search-hotels (paginated: client.Booking.SearchHotelsPages) — https://fetchlayer.dev/documentation/booking/endpoints/search-hotels
+- client.Booking.HotelDetail — Read one property in full — POST /booking/hotel-detail — https://fetchlayer.dev/documentation/booking/endpoints/hotel-detail
+- client.Booking.HotelReviews — Read a property’s guest reviews — POST /booking/hotel-reviews (paginated: client.Booking.HotelReviewsPages) — https://fetchlayer.dev/documentation/booking/endpoints/hotel-reviews
+- client.Booking.ResolveURL — Read a Booking.com link — POST /booking/resolve-url — https://fetchlayer.dev/documentation/booking/endpoints/resolve-url
+
+### Amazon (package amazon, client.Amazon)
+
+- client.Amazon.PriceCheck — Check current prices for up to 20 products — POST /amazon/price-check — https://fetchlayer.dev/documentation/amazon/endpoints/price-check
+- client.Amazon.ProductDetails — Get one product in full — POST /amazon/product-details — https://fetchlayer.dev/documentation/amazon/endpoints/product-details
+- client.Amazon.SearchProducts — Search products by keyword — POST /amazon/search-products (paginated: client.Amazon.SearchProductsPages) — https://fetchlayer.dev/documentation/amazon/endpoints/search-products
+- client.Amazon.ResolveURL — Parse an Amazon URL — POST /amazon/resolve-url — https://fetchlayer.dev/documentation/amazon/endpoints/resolve-url
+
+### eBay (package ebay, client.Ebay)
+
+- client.Ebay.SearchListings — Search live listings — POST /ebay/search-listings (paginated: client.Ebay.SearchListingsPages) — https://fetchlayer.dev/documentation/ebay/endpoints/search-listings
+- client.Ebay.ListingDetails — Get one listing in full — POST /ebay/listing-details — https://fetchlayer.dev/documentation/ebay/endpoints/listing-details
+- client.Ebay.PriceCheck — Check prices for many listings — POST /ebay/price-check — https://fetchlayer.dev/documentation/ebay/endpoints/price-check
+- client.Ebay.SellerFeedback — Read a seller's feedback — POST /ebay/seller-feedback (paginated: client.Ebay.SellerFeedbackPages) — https://fetchlayer.dev/documentation/ebay/endpoints/seller-feedback
+- client.Ebay.ProductReviews — Read product reviews — POST /ebay/product-reviews (paginated: client.Ebay.ProductReviewsPages) — https://fetchlayer.dev/documentation/ebay/endpoints/product-reviews
+- client.Ebay.ResolveURL — Parse an eBay URL — POST /ebay/resolve-url — https://fetchlayer.dev/documentation/ebay/endpoints/resolve-url
+
+### AliExpress (package aliexpress, client.AliExpress)
+
+- client.AliExpress.SearchProducts — Search products by keyword — POST /aliexpress/search-products (paginated: client.AliExpress.SearchProductsPages) — https://fetchlayer.dev/documentation/aliexpress/endpoints/search-products
+- client.AliExpress.CategoryProducts — List the products in a category — POST /aliexpress/category-products (paginated: client.AliExpress.CategoryProductsPages) — https://fetchlayer.dev/documentation/aliexpress/endpoints/category-products
+- client.AliExpress.ProductDetails — Get one product in full — POST /aliexpress/product-details — https://fetchlayer.dev/documentation/aliexpress/endpoints/product-details
+- client.AliExpress.ProductPrices — Check prices for up to 20 products — POST /aliexpress/product-prices — https://fetchlayer.dev/documentation/aliexpress/endpoints/product-prices
+- client.AliExpress.ProductReviews — Get buyer reviews for a product — POST /aliexpress/product-reviews (paginated: client.AliExpress.ProductReviewsPages) — https://fetchlayer.dev/documentation/aliexpress/endpoints/product-reviews
+- client.AliExpress.ResolveURL — Parse an AliExpress URL — POST /aliexpress/resolve-url — https://fetchlayer.dev/documentation/aliexpress/endpoints/resolve-url
+- client.AliExpress.Media — Download a product image or video — GET /aliexpress/media — https://fetchlayer.dev/documentation/aliexpress/endpoints/media
+
+### Temu (package temu, client.Temu)
+
+- client.Temu.Product — Get one product in full — POST /temu/product — https://fetchlayer.dev/documentation/temu/endpoints/product
+- client.Temu.PriceCheck — Check current prices — POST /temu/price-check — https://fetchlayer.dev/documentation/temu/endpoints/price-check
+- client.Temu.ResolveURL — Parse a Temu URL — POST /temu/resolve-url — https://fetchlayer.dev/documentation/temu/endpoints/resolve-url
+
+### Facebook Marketplace (package facebookmarketplace, client.FacebookMarketplace)
+
+- client.FacebookMarketplace.SearchListings — Search listings — POST /facebook-marketplace/search-listings (paginated: client.FacebookMarketplace.SearchListingsPages) — https://fetchlayer.dev/documentation/facebook-marketplace/endpoints/search-listings
+- client.FacebookMarketplace.CategoryListings — Browse a category — POST /facebook-marketplace/category-listings (paginated: client.FacebookMarketplace.CategoryListingsPages) — https://fetchlayer.dev/documentation/facebook-marketplace/endpoints/category-listings
+- client.FacebookMarketplace.ListingDetail — Read one listing in full — POST /facebook-marketplace/listing-detail — https://fetchlayer.dev/documentation/facebook-marketplace/endpoints/listing-detail
+- client.FacebookMarketplace.Locations — Places to search around — POST /facebook-marketplace/locations — https://fetchlayer.dev/documentation/facebook-marketplace/endpoints/locations
+- client.FacebookMarketplace.ResolveURL — Parse a Marketplace link — POST /facebook-marketplace/resolve-url — https://fetchlayer.dev/documentation/facebook-marketplace/endpoints/resolve-url
+- client.FacebookMarketplace.Media — Download a photo — GET /facebook-marketplace/media — https://fetchlayer.dev/documentation/facebook-marketplace/endpoints/media
+
+### Shopify stores (package shopifystores, client.ShopifyStores)
+
+- client.ShopifyStores.DetectStore — Check whether a domain is Shopify — POST /shopify-stores/detect-store — https://fetchlayer.dev/documentation/shopify-stores/endpoints/detect-store
+- client.ShopifyStores.StoreProfile — Get a store's profile — POST /shopify-stores/store-profile — https://fetchlayer.dev/documentation/shopify-stores/endpoints/store-profile
+- client.ShopifyStores.Products — List a store's products — POST /shopify-stores/products (paginated: client.ShopifyStores.ProductsPages) — https://fetchlayer.dev/documentation/shopify-stores/endpoints/products
+- client.ShopifyStores.ProductDetail — Get one product in full — POST /shopify-stores/product-detail — https://fetchlayer.dev/documentation/shopify-stores/endpoints/product-detail
+- client.ShopifyStores.Collections — List collections, or one collection's products — POST /shopify-stores/collections (paginated: client.ShopifyStores.CollectionsPages) — https://fetchlayer.dev/documentation/shopify-stores/endpoints/collections
+- client.ShopifyStores.ReviewProviders — Find the review service a store uses — POST /shopify-stores/review-providers — https://fetchlayer.dev/documentation/shopify-stores/endpoints/review-providers
+- client.ShopifyStores.ProductReviews — Get a product's reviews — POST /shopify-stores/product-reviews (paginated: client.ShopifyStores.ProductReviewsPages) — https://fetchlayer.dev/documentation/shopify-stores/endpoints/product-reviews
+- client.ShopifyStores.StoreReviews — Get a store's reviews — POST /shopify-stores/store-reviews (paginated: client.ShopifyStores.StoreReviewsPages) — https://fetchlayer.dev/documentation/shopify-stores/endpoints/store-reviews
+- client.ShopifyStores.Media — Download a product image — GET /shopify-stores/media — https://fetchlayer.dev/documentation/shopify-stores/endpoints/media
+- client.ShopifyStores.ResolveURL — Parse a store URL — POST /shopify-stores/resolve-url — https://fetchlayer.dev/documentation/shopify-stores/endpoints/resolve-url
+
+### WooCommerce stores (package woocommercestores, client.WooCommerceStores)
+
+- client.WooCommerceStores.DetectStore — Check a domain runs WooCommerce — POST /woocommerce-stores/detect-store — https://fetchlayer.dev/documentation/woocommerce-stores/endpoints/detect-store
+- client.WooCommerceStores.StoreProfile — Get a store's details — POST /woocommerce-stores/store-profile — https://fetchlayer.dev/documentation/woocommerce-stores/endpoints/store-profile
+- client.WooCommerceStores.Products — List a store's products — POST /woocommerce-stores/products (paginated: client.WooCommerceStores.ProductsPages) — https://fetchlayer.dev/documentation/woocommerce-stores/endpoints/products
+- client.WooCommerceStores.ProductDetail — Get one product in full — POST /woocommerce-stores/product-detail — https://fetchlayer.dev/documentation/woocommerce-stores/endpoints/product-detail
+- client.WooCommerceStores.Categories — List a store's categories — POST /woocommerce-stores/categories (paginated: client.WooCommerceStores.CategoriesPages) — https://fetchlayer.dev/documentation/woocommerce-stores/endpoints/categories
+- client.WooCommerceStores.ReviewProviders — Find where a store's reviews come from — POST /woocommerce-stores/review-providers — https://fetchlayer.dev/documentation/woocommerce-stores/endpoints/review-providers
+- client.WooCommerceStores.ProductReviews — Get a product's reviews — POST /woocommerce-stores/product-reviews (paginated: client.WooCommerceStores.ProductReviewsPages) — https://fetchlayer.dev/documentation/woocommerce-stores/endpoints/product-reviews
+- client.WooCommerceStores.StoreReviews — Get a store's reviews — POST /woocommerce-stores/store-reviews (paginated: client.WooCommerceStores.StoreReviewsPages) — https://fetchlayer.dev/documentation/woocommerce-stores/endpoints/store-reviews
+- client.WooCommerceStores.Media — Download a product image — GET /woocommerce-stores/media — https://fetchlayer.dev/documentation/woocommerce-stores/endpoints/media
+- client.WooCommerceStores.ResolveURL — Parse a store URL — POST /woocommerce-stores/resolve-url — https://fetchlayer.dev/documentation/woocommerce-stores/endpoints/resolve-url
+
+### Printables (package printables, client.Printables)
+
+- client.Printables.SearchModels — Search models by keyword — POST /printables/search-models (paginated: client.Printables.SearchModelsPages) — https://fetchlayer.dev/documentation/printables/endpoints/search-models
+- client.Printables.BrowseModels — Browse models without a keyword — POST /printables/browse-models (paginated: client.Printables.BrowseModelsPages) — https://fetchlayer.dev/documentation/printables/endpoints/browse-models
+- client.Printables.ModelDetail — Get one model in full — POST /printables/model-detail — https://fetchlayer.dev/documentation/printables/endpoints/model-detail
+- client.Printables.UserProfile — Get a designer's profile — POST /printables/user-profile — https://fetchlayer.dev/documentation/printables/endpoints/user-profile
+- client.Printables.UserModels — List a designer’s published models — POST /printables/user-models (paginated: client.Printables.UserModelsPages) — https://fetchlayer.dev/documentation/printables/endpoints/user-models
+- client.Printables.UserCollections — List a designer's public collections — POST /printables/user-collections — https://fetchlayer.dev/documentation/printables/endpoints/user-collections
+- client.Printables.CollectionDetail — Get one collection — POST /printables/collection-detail — https://fetchlayer.dev/documentation/printables/endpoints/collection-detail
+- client.Printables.Contests — List design contests — POST /printables/contests — https://fetchlayer.dev/documentation/printables/endpoints/contests
+- client.Printables.ContestDetail — Get one contest and its winners — POST /printables/contest-detail — https://fetchlayer.dev/documentation/printables/endpoints/contest-detail
+- client.Printables.FilterValues — Get the ids the filters take — POST /printables/filter-values — https://fetchlayer.dev/documentation/printables/endpoints/filter-values
+- client.Printables.ResolveURL — Parse a Printables URL — POST /printables/resolve-url — https://fetchlayer.dev/documentation/printables/endpoints/resolve-url
+- client.Printables.Media — Download an image or document — GET /printables/media — https://fetchlayer.dev/documentation/printables/endpoints/media
+
+### MakerWorld (package makerworld, client.MakerWorld)
+
+- client.MakerWorld.SearchModels — Search models by keyword — POST /makerworld/search-models (paginated: client.MakerWorld.SearchModelsPages) — https://fetchlayer.dev/documentation/makerworld/endpoints/search-models
+- client.MakerWorld.ModelDetail — Get one model in full — POST /makerworld/model-detail — https://fetchlayer.dev/documentation/makerworld/endpoints/model-detail
+- client.MakerWorld.SearchDesigners — Find designers by name — POST /makerworld/search-designers (paginated: client.MakerWorld.SearchDesignersPages) — https://fetchlayer.dev/documentation/makerworld/endpoints/search-designers
+- client.MakerWorld.DesignerProfile — Get a designer's profile — POST /makerworld/designer-profile — https://fetchlayer.dev/documentation/makerworld/endpoints/designer-profile
+- client.MakerWorld.SearchCollections — Search collections by keyword — POST /makerworld/search-collections (paginated: client.MakerWorld.SearchCollectionsPages) — https://fetchlayer.dev/documentation/makerworld/endpoints/search-collections
+- client.MakerWorld.CollectionDetail — Get one collection and its models — POST /makerworld/collection-detail — https://fetchlayer.dev/documentation/makerworld/endpoints/collection-detail
+- client.MakerWorld.Categories — List model categories — POST /makerworld/categories — https://fetchlayer.dev/documentation/makerworld/endpoints/categories
+- client.MakerWorld.Contests — List design contests — POST /makerworld/contests — https://fetchlayer.dev/documentation/makerworld/endpoints/contests
+- client.MakerWorld.ResolveURL — Parse a MakerWorld URL — POST /makerworld/resolve-url — https://fetchlayer.dev/documentation/makerworld/endpoints/resolve-url
+- client.MakerWorld.Media — Download a model image — GET /makerworld/media — https://fetchlayer.dev/documentation/makerworld/endpoints/media
+
+### Upwork (package upwork, client.Upwork)
+
+- client.Upwork.SearchJobs — Search job postings — POST /upwork/search-jobs — https://fetchlayer.dev/documentation/upwork/endpoints/search-jobs
+- client.Upwork.JobDetail — Read one posting in full — POST /upwork/job-detail — https://fetchlayer.dev/documentation/upwork/endpoints/job-detail
+- client.Upwork.ResolveURL — Parse an Upwork address — POST /upwork/resolve-url — https://fetchlayer.dev/documentation/upwork/endpoints/resolve-url
+
+### Google Search (package googlesearch, client.GoogleSearch)
+
+- client.GoogleSearch.Search — Search Google web results — POST /google-search/search (paginated: client.GoogleSearch.SearchPages) — https://fetchlayer.dev/documentation/google-search/endpoints/search
+- client.GoogleSearch.RankCheck — Check where a site ranks on Google — POST /google-search/rank-check — https://fetchlayer.dev/documentation/google-search/endpoints/rank-check
+- client.GoogleSearch.Autocomplete — Get Google search suggestions — POST /google-search/autocomplete — https://fetchlayer.dev/documentation/google-search/endpoints/autocomplete
+- client.GoogleSearch.ResolveURL — Parse a Google search URL — POST /google-search/resolve-url — https://fetchlayer.dev/documentation/google-search/endpoints/resolve-url
+
+### Bing (package bing, client.Bing)
+
+- client.Bing.Search — Search Bing web results — POST /bing/search (paginated: client.Bing.SearchPages) — https://fetchlayer.dev/documentation/bing/endpoints/search
+- client.Bing.RankCheck — Check where a site ranks on Bing — POST /bing/rank-check — https://fetchlayer.dev/documentation/bing/endpoints/rank-check
+- client.Bing.Suggestions — Get Bing search suggestions — POST /bing/suggestions — https://fetchlayer.dev/documentation/bing/endpoints/suggestions
+- client.Bing.News — Search Bing News — POST /bing/news — https://fetchlayer.dev/documentation/bing/endpoints/news
+- client.Bing.Videos — Search Bing Videos — POST /bing/videos — https://fetchlayer.dev/documentation/bing/endpoints/videos
+- client.Bing.ResolveURL — Parse a Bing URL — POST /bing/resolve-url — https://fetchlayer.dev/documentation/bing/endpoints/resolve-url
+
+### DuckDuckGo (package duckduckgo, client.DuckDuckGo)
+
+- client.DuckDuckGo.Search — Search DuckDuckGo web results — POST /duckduckgo/search (paginated: client.DuckDuckGo.SearchPages) — https://fetchlayer.dev/documentation/duckduckgo/endpoints/search
+- client.DuckDuckGo.RankCheck — Check where a site ranks for a query — POST /duckduckgo/rank-check — https://fetchlayer.dev/documentation/duckduckgo/endpoints/rank-check
+- client.DuckDuckGo.InstantAnswer — Get the instant answer for a query — POST /duckduckgo/instant-answer — https://fetchlayer.dev/documentation/duckduckgo/endpoints/instant-answer
+- client.DuckDuckGo.Suggestions — Get search suggestions for a partial query — POST /duckduckgo/suggestions — https://fetchlayer.dev/documentation/duckduckgo/endpoints/suggestions
+- client.DuckDuckGo.News — Search DuckDuckGo News — POST /duckduckgo/news — https://fetchlayer.dev/documentation/duckduckgo/endpoints/news
+- client.DuckDuckGo.Videos — Search DuckDuckGo Videos — POST /duckduckgo/videos — https://fetchlayer.dev/documentation/duckduckgo/endpoints/videos
+- client.DuckDuckGo.Images — Search DuckDuckGo Images — POST /duckduckgo/images — https://fetchlayer.dev/documentation/duckduckgo/endpoints/images
+- client.DuckDuckGo.ResolveURL — Parse a DuckDuckGo URL — POST /duckduckgo/resolve-url — https://fetchlayer.dev/documentation/duckduckgo/endpoints/resolve-url
+
+### ChatGPT AI Visibility (package chatgpt, client.ChatGPT)
+
+- client.ChatGPT.Mentions — Check brand mentions and citations — POST /chatgpt/mentions — https://fetchlayer.dev/documentation/chatgpt/endpoints/mentions
+- client.ChatGPT.AIRank — Track where a brand ranks in ChatGPT answers — POST /chatgpt/ai-rank — https://fetchlayer.dev/documentation/chatgpt/endpoints/ai-rank
+- client.ChatGPT.Ask — Ask ChatGPT and get the answer with its sources — POST /chatgpt/ask — https://fetchlayer.dev/documentation/chatgpt/endpoints/ask
+- client.ChatGPT.PromptDiscovery — Find the prompts and searches that lead to a topic — POST /chatgpt/prompt-discovery — https://fetchlayer.dev/documentation/chatgpt/endpoints/prompt-discovery
+- client.ChatGPT.VisibilityReport — Share of voice across prompts and brands — POST /chatgpt/visibility-report — https://fetchlayer.dev/documentation/chatgpt/endpoints/visibility-report
+- client.ChatGPT.EndThread — End a follow-up conversation — POST /chatgpt/end-thread — https://fetchlayer.dev/documentation/chatgpt/endpoints/end-thread
+- client.ChatGPT.Report — The rest of a report handed off with waitSeconds — POST /chatgpt/report — https://fetchlayer.dev/documentation/chatgpt/endpoints/report
+
+### Flights (package flights, client.Flights)
+
+- client.Flights.Search — Search flights by route and date — POST /flights/search — https://fetchlayer.dev/documentation/flights/endpoints/search
+
+### Email Finder (package emailfinder, client.EmailFinder)
+
+- client.EmailFinder.FindEmail — Find a contact email — POST /email-finder/find-email — https://fetchlayer.dev/documentation/email-finder/endpoints/find-email
+- client.EmailFinder.ResolveTarget — Parse a target — POST /email-finder/resolve-target — https://fetchlayer.dev/documentation/email-finder/endpoints/resolve-target
+
+### Web Unblocker (package webunblocker, client.WebUnblocker)
+
+- client.WebUnblocker.Fetch — Fetch a web page — POST /web-unblocker/fetch (paginated: client.WebUnblocker.FetchPages) — https://fetchlayer.dev/documentation/web-unblocker/endpoints/fetch
+- client.WebUnblocker.Screenshot — Screenshot a web page — POST /web-unblocker/screenshot — https://fetchlayer.dev/documentation/web-unblocker/endpoints/screenshot

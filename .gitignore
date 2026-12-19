@@ -1,0 +1,4 @@
+coverage.out
+*.test
+# Live API responses hold third-party data: never commit them.
+/fl-live/
