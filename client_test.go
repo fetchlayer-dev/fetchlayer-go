@@ -240,13 +240,20 @@ func TestRetries(t *testing.T) {
 			t.Errorf("requests = %d, itemCount = %d", f.count(), res.GetItemCount())
 		}
 	})
-	t.Run("429 is retried", func(t *testing.T) {
-		c, f := newFake(t, nil, reply(429, `{"code":"quota_exceeded","retryable":true}`, "Retry-After", "0"), reply(200, `{}`))
+	t.Run("retryable 429 is retried", func(t *testing.T) {
+		c, f := newFake(t, nil, reply(429, `{"code":"temporarily_unavailable","retryable":true}`, "Retry-After", "0"), reply(200, `{}`))
 		if _, err := c.Reddit.Search(context.Background(), &reddit.SearchParams{Query: "go"}); err != nil {
 			t.Fatal(err)
 		}
 		if f.count() != 2 {
 			t.Errorf("requests = %d", f.count())
+		}
+	})
+	t.Run("quota_exceeded follows retryable false", func(t *testing.T) {
+		c, f := newFake(t, nil, reply(429, `{"code":"quota_exceeded","retryable":false}`, "Retry-After", "1"))
+		_, err := c.Reddit.Search(context.Background(), &reddit.SearchParams{Query: "go"})
+		if fetchlayer.ErrorCode(err) != fetchlayer.CodeQuotaExceeded || fetchlayer.IsRetryable(err) || f.count() != 1 {
+			t.Errorf("err = %v, retryable = %v, requests = %d", err, fetchlayer.IsRetryable(err), f.count())
 		}
 	})
 	t.Run("not retryable is not retried", func(t *testing.T) {

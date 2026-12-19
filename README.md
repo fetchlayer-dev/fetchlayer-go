@@ -11,8 +11,10 @@
 [![CI](https://github.com/fetchlayer-dev/fetchlayer-go/actions/workflows/ci.yml/badge.svg)](https://github.com/fetchlayer-dev/fetchlayer-go/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![Docs](https://img.shields.io/badge/docs-fetchlayer.dev-111)](https://fetchlayer.dev/documentation)
+[![requests today](https://img.shields.io/endpoint?url=https%3A%2F%2Ffetchlayer.dev%2Fapi%2Fbadge%2Frequests-today&style=flat)](https://fetchlayer.dev/)
+[![MCP tools](https://img.shields.io/endpoint?url=https%3A%2F%2Ffetchlayer.dev%2Fapi%2Fbadge%2Fmcp-tools&style=flat)](https://fetchlayer.dev/mcp)
 [![uptime](https://status.fetchlayer.dev/badge/fetchlayer/uptime.svg?days=30&label=uptime&component=api)](https://status.fetchlayer.dev/)
-<!-- badges: requests today, platforms, MCP tools (after site PR #1250) -->
+<!-- badge: platforms (pending a site routing fix) -->
 
 The official Go SDK for [FetchLayer](https://fetchlayer.dev/), the public-data API that returns Reddit, X/Twitter, TikTok, Instagram, YouTube, reviews, ad libraries, marketplaces and search results from 41 platforms as typed JSON. One client covers every platform and endpoint, with typed requests and responses, typed errors, automatic retries, and pagination iterators. It uses only the Go standard library.
 
@@ -180,7 +182,7 @@ if errors.As(err, &apiErr) {
 
 Branch on `Code` and `Retryable`, not on the message. `fetchlayer.ErrorCode(err)` and `fetchlayer.IsRetryable(err)` are shortcuts. Platforms can add their own codes, so treat a code you don't recognise by its `Retryable` flag.
 
-**Retries.** Answers of 429 (your account's quota or spend cap) and 503 (temporarily unavailable, time limit, results not ready yet) are retried automatically, 3 times by default. The client waits as long as the `Retry-After` header asks, or backs off exponentially when there is none. An error the API marks `retryable: false`, such as `spend_cap_reached`, is returned at once. Retries stop when the context is done, or when `Retry-After` is longer than `WithMaxRetryWait` (60 s by default). Set `WithMaxRetries(0)` to handle retries yourself. Retryable errors are not billed.
+**Retries.** The client follows the error's `retryable` flag. A 429 or 503 that the API marks retryable (temporarily unavailable, time limit, results not ready yet) is retried automatically, 3 times by default. The client waits as long as the `Retry-After` header asks, or backs off exponentially when there is none. An error marked `retryable: false` is returned at once, including the 429s for your account's quota or spend cap (`quota_exceeded`, `spend_cap_reached`). Retries stop when the context is done, or when `Retry-After` is longer than `WithMaxRetryWait` (60 s by default). Set `WithMaxRetries(0)` to handle retries yourself. Retryable errors are not billed.
 
 ## Pagination
 
@@ -294,6 +296,7 @@ Corrections from live checks are in `internal/gen/overrides.go` and `internal/ge
 ## Related SDKs
 
 - **JavaScript & TypeScript:** [fetchlayer-js](https://github.com/fetchlayer-dev/fetchlayer-js) (`@fetchlayer/sdk`)
+- [tiktok-scraper-js](https://github.com/fetchlayer-dev/tiktok-scraper-js): FetchLayer TikTok API for JavaScript & TypeScript
 - Single-platform JavaScript & TypeScript SDKs: [Reddit](https://github.com/fetchlayer-dev/reddit-scraper-js), [X/Twitter](https://github.com/fetchlayer-dev/twitter-scraper-js), [YouTube](https://github.com/fetchlayer-dev/youtube-scraper-js), [App Store](https://github.com/fetchlayer-dev/appstore-scraper-js)
 - All FetchLayer SDKs: https://github.com/fetchlayer-dev
 

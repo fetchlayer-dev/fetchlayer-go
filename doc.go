@@ -64,10 +64,11 @@
 //	var apiErr *fetchlayer.Error
 //	if errors.As(err, &apiErr) && apiErr.Code == fetchlayer.CodeNotFound { … }
 //
-// Answers of 429 and 503 are retried automatically, 3 times by default
-// ([WithMaxRetries]). The client waits as long as Retry-After asks (up to
-// [WithMaxRetryWait]), or backs off exponentially. Errors marked
-// "retryable": false are returned at once. Retryable errors are not billed.
+// Answers of 429 and 503 that the API marks retryable are retried
+// automatically, 3 times by default ([WithMaxRetries]). The client waits as
+// long as Retry-After asks (up to [WithMaxRetryWait]), or backs off
+// exponentially. Errors marked "retryable": false (such as quota_exceeded and
+// spend_cap_reached) are returned at once. Retryable errors are not billed.
 //
 // # Pagination
 //

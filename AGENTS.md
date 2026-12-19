@@ -57,7 +57,7 @@ Every error body has `error`, `status`, `code`, `retryable` and `requestId`. Bra
 | 503 | time_limit, temporarily_unavailable, results_not_ready, … | Retryable: wait `Retry-After` (or back off), then retry. Not billed. |
 | 5xx | internal_error, upstream_error | Retry later. Quote `requestId` if it persists. |
 
-Full list: https://fetchlayer.dev/documentation (Errors). In Go every API error is a `*fetchlayer.Error` with `StatusCode`, `Code`, `Message`, `Retryable`, `RetryAfter`, `RequestID` and `Missing`. Get it with `errors.As(err, &apiErr)`, or use the shortcuts `fetchlayer.ErrorCode(err)` and `fetchlayer.IsRetryable(err)`. Codes are constants (`fetchlayer.CodeNotFound`, …). The SDK retries 429 and 503 answers by itself, up to 3 times (`WithMaxRetries`), waiting for `Retry-After`. An error you receive has already been retried.
+Full list: https://fetchlayer.dev/documentation (Errors). In Go every API error is a `*fetchlayer.Error` with `StatusCode`, `Code`, `Message`, `Retryable`, `RetryAfter`, `RequestID` and `Missing`. Get it with `errors.As(err, &apiErr)`, or use the shortcuts `fetchlayer.ErrorCode(err)` and `fetchlayer.IsRetryable(err)`. Codes are constants (`fetchlayer.CodeNotFound`, …). The SDK follows the `retryable` flag: it retries 429 and 503 answers marked retryable by itself, up to 3 times (`WithMaxRetries`), waiting for `Retry-After`, and returns `retryable: false` errors (such as `quota_exceeded` and `spend_cap_reached`) at once. A retryable error you receive has already been retried.
 There are no fixed rate limits on the shared API: it adapts to demand, so requests may be slower when demand is high. Guaranteed requests per second exist only on dedicated enterprise plans.
 
 ## Cost per call

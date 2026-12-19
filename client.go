@@ -57,8 +57,8 @@ func WithHTTPClient(hc *http.Client) Option { return func(c *config) { c.httpCli
 // WithUserAgent prepends a product token (e.g. "my-agent/1.2") to the User-Agent.
 func WithUserAgent(ua string) Option { return func(c *config) { c.userAgent = ua } }
 
-// WithMaxRetries sets how many times a request answered 429 or 503 with a
-// retryable error is retried (default 3; 0 disables retries).
+// WithMaxRetries sets how many times a request answered 429 or 503 with an
+// error the API marks retryable is retried (default 3; 0 disables retries).
 func WithMaxRetries(n int) Option {
 	return func(c *config) {
 		if n >= 0 {
