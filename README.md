@@ -293,6 +293,7 @@ Corrections from live checks are in `internal/gen/overrides.go` and `internal/ge
 
 ## Related SDKs
 
+- **JavaScript & TypeScript:** [fetchlayer-js](https://github.com/fetchlayer-dev/fetchlayer-js) (`@fetchlayer/sdk`)
 - Single-platform JavaScript & TypeScript SDKs: [Reddit](https://github.com/fetchlayer-dev/reddit-scraper-js), [X/Twitter](https://github.com/fetchlayer-dev/twitter-scraper-js), [YouTube](https://github.com/fetchlayer-dev/youtube-scraper-js), [App Store](https://github.com/fetchlayer-dev/appstore-scraper-js)
 - All FetchLayer SDKs: https://github.com/fetchlayer-dev
 
