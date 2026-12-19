@@ -1,20 +1,24 @@
 # FetchLayer Go SDK
 
+<p align="center">
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/fetchlayer-dev/fetchlayer-go/main/assets/banner-dark.svg">
   <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/fetchlayer-dev/fetchlayer-go/main/assets/banner-light.svg">
   <img alt="FetchLayer for Go: official SDK for 41 platforms" src="https://raw.githubusercontent.com/fetchlayer-dev/fetchlayer-go/main/assets/banner.png" width="100%">
 </picture>
+</p>
 
-[![Go Reference](https://pkg.go.dev/badge/github.com/fetchlayer-dev/fetchlayer-go.svg)](https://pkg.go.dev/github.com/fetchlayer-dev/fetchlayer-go)
-[![Go version](https://img.shields.io/github/go-mod/go-version/fetchlayer-dev/fetchlayer-go)](go.mod)
-[![CI](https://github.com/fetchlayer-dev/fetchlayer-go/actions/workflows/ci.yml/badge.svg)](https://github.com/fetchlayer-dev/fetchlayer-go/actions/workflows/ci.yml)
-[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
-[![Docs](https://img.shields.io/badge/docs-fetchlayer.dev-111)](https://fetchlayer.dev/documentation)
-[![platforms](https://img.shields.io/endpoint?url=https%3A%2F%2Ffetchlayer.dev%2Fapi%2Fbadge%2Fplatforms&style=flat)](https://fetchlayer.dev/documentation)
-[![requests today](https://img.shields.io/endpoint?url=https%3A%2F%2Ffetchlayer.dev%2Fapi%2Fbadge%2Frequests-today&style=flat)](https://fetchlayer.dev/)
-[![MCP tools](https://img.shields.io/endpoint?url=https%3A%2F%2Ffetchlayer.dev%2Fapi%2Fbadge%2Fmcp-tools&style=flat)](https://fetchlayer.dev/mcp)
-[![uptime](https://status.fetchlayer.dev/badge/fetchlayer/uptime.svg?days=30&label=uptime&component=api)](https://status.fetchlayer.dev/)
+<p align="center">
+  <a href="https://pkg.go.dev/github.com/fetchlayer-dev/fetchlayer-go"><img alt="Go Reference" src="https://pkg.go.dev/badge/github.com/fetchlayer-dev/fetchlayer-go.svg"></a>
+  <a href="go.mod"><img alt="Go version" src="https://img.shields.io/github/go-mod/go-version/fetchlayer-dev/fetchlayer-go"></a>
+  <a href="https://github.com/fetchlayer-dev/fetchlayer-go/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/fetchlayer-dev/fetchlayer-go/actions/workflows/ci.yml/badge.svg"></a>
+  <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-blue.svg"></a>
+  <a href="https://fetchlayer.dev/documentation"><img alt="Docs" src="https://img.shields.io/badge/docs-fetchlayer.dev-111"></a>
+  <a href="https://fetchlayer.dev/documentation"><img alt="platforms" src="https://img.shields.io/endpoint?url=https%3A%2F%2Ffetchlayer.dev%2Fapi%2Fbadge%2Fplatforms&amp;style=flat"></a>
+  <a href="https://fetchlayer.dev/"><img alt="requests today" src="https://img.shields.io/endpoint?url=https%3A%2F%2Ffetchlayer.dev%2Fapi%2Fbadge%2Frequests-today&amp;style=flat"></a>
+  <a href="https://fetchlayer.dev/mcp"><img alt="MCP tools" src="https://img.shields.io/endpoint?url=https%3A%2F%2Ffetchlayer.dev%2Fapi%2Fbadge%2Fmcp-tools&amp;style=flat"></a>
+  <a href="https://status.fetchlayer.dev/"><img alt="uptime" src="https://status.fetchlayer.dev/badge/fetchlayer/uptime.svg?days=30&amp;label=uptime&amp;component=api"></a>
+</p>
 
 The official Go SDK for [FetchLayer](https://fetchlayer.dev/), the public-data API that returns Reddit, X/Twitter, TikTok, Instagram, YouTube, reviews, ad libraries, marketplaces and search results from 41 platforms as typed JSON. One client covers every platform and endpoint, with typed requests and responses, typed errors, automatic retries, and pagination iterators. It uses only the Go standard library.
 
