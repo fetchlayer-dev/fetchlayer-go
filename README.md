@@ -1,5 +1,11 @@
 # FetchLayer Go SDK
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/fetchlayer-dev/fetchlayer-go/main/assets/banner-dark.svg">
+  <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/fetchlayer-dev/fetchlayer-go/main/assets/banner-light.svg">
+  <img alt="FetchLayer for Go: official SDK for 41 platforms" src="https://raw.githubusercontent.com/fetchlayer-dev/fetchlayer-go/main/assets/banner.png" width="100%">
+</picture>
+
 [![Go Reference](https://pkg.go.dev/badge/github.com/fetchlayer-dev/fetchlayer-go.svg)](https://pkg.go.dev/github.com/fetchlayer-dev/fetchlayer-go)
 [![Go Report Card](https://goreportcard.com/badge/github.com/fetchlayer-dev/fetchlayer-go)](https://goreportcard.com/report/github.com/fetchlayer-dev/fetchlayer-go)
 [![CI](https://github.com/fetchlayer-dev/fetchlayer-go/actions/workflows/ci.yml/badge.svg)](https://github.com/fetchlayer-dev/fetchlayer-go/actions/workflows/ci.yml)
