@@ -11,10 +11,10 @@
 [![CI](https://github.com/fetchlayer-dev/fetchlayer-go/actions/workflows/ci.yml/badge.svg)](https://github.com/fetchlayer-dev/fetchlayer-go/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![Docs](https://img.shields.io/badge/docs-fetchlayer.dev-111)](https://fetchlayer.dev/documentation)
+[![platforms](https://img.shields.io/endpoint?url=https%3A%2F%2Ffetchlayer.dev%2Fapi%2Fbadge%2Fplatforms&style=flat)](https://fetchlayer.dev/documentation)
 [![requests today](https://img.shields.io/endpoint?url=https%3A%2F%2Ffetchlayer.dev%2Fapi%2Fbadge%2Frequests-today&style=flat)](https://fetchlayer.dev/)
 [![MCP tools](https://img.shields.io/endpoint?url=https%3A%2F%2Ffetchlayer.dev%2Fapi%2Fbadge%2Fmcp-tools&style=flat)](https://fetchlayer.dev/mcp)
 [![uptime](https://status.fetchlayer.dev/badge/fetchlayer/uptime.svg?days=30&label=uptime&component=api)](https://status.fetchlayer.dev/)
-<!-- badge: platforms (pending a site routing fix) -->
 
 The official Go SDK for [FetchLayer](https://fetchlayer.dev/), the public-data API that returns Reddit, X/Twitter, TikTok, Instagram, YouTube, reviews, ad libraries, marketplaces and search results from 41 platforms as typed JSON. One client covers every platform and endpoint, with typed requests and responses, typed errors, automatic retries, and pagination iterators. It uses only the Go standard library.
 
